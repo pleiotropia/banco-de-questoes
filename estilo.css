@@ -518,3 +518,24 @@ button.b:not(:disabled):active,
 nav button {
   min-height: 40px;
 }
+
+/* faixa fixa de versão nova do app */
+.faixa {
+  position: fixed;
+  left: 14px;
+  right: 14px;
+  bottom: 70px;
+  z-index: 41;
+  max-width: 600px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+}
+.faixa-botoes {
+  display: flex;
+  gap: 8px;
+}
