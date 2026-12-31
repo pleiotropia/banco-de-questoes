@@ -29,7 +29,7 @@ function abrirRevisao(ids, tit, alternar) {
 /** Chave do resumo de um assunto. */
 const chaveResumo = (d, as_) => concursoId + "|" + d + "|" + as_;
 
-/** Cartão "Plano de revisão": data da prova, limite diário, questões parecidas e peso das matérias. */
+/** Cartão "Plano e metas": data da prova, limite diário, metas do dia, questões parecidas e peso das matérias. */
 function cartaoPlano(p) {
   const materias = [...new Set(banco.filter((q) => q.e).map((q) => q.d))].sort(
     (x, y) => (Number(p.pesos[y]) || 0) - (Number(p.pesos[x]) || 0) || x.localeCompare(y, "pt"),
@@ -53,11 +53,12 @@ function cartaoPlano(p) {
     criar(
       "summary",
       { style: "cursor:pointer" },
-      criar("b", {}, "Plano de revisão"),
+      criar("b", {}, "Plano e metas"),
       criar(
         "div",
         { class: "mut" },
-        `Até ${p.limite} por dia` + (data ? ` · prova em ${data}` : " · sem data de prova"),
+        `Até ${p.limite} revisões, ${p.metaQuestoes} questões e ${p.metaMinutos} min por dia` +
+          (data ? ` · prova em ${data}` : " · sem data de prova"),
       ),
     ),
     criar(
@@ -77,6 +78,18 @@ function cartaoPlano(p) {
             ? "Data salva. As próximas revisões foram remarcadas."
             : "Sem data de prova. As próximas revisões foram remarcadas.",
         );
+      }),
+    ),
+    criar(
+      "div",
+      { class: "row", style: "margin-top:10px" },
+      campo("pmq", "Meta: questões por dia", { type: "number", min: 1, max: 500, value: p.metaQuestoes }, (e) => {
+        mudarPlano({ metaQuestoes: entre(Math.round(+e.value) || 20, 1, 500) });
+        desenhar(1);
+      }),
+      campo("pmm", "Meta: minutos por dia", { type: "number", min: 5, max: 960, value: p.metaMinutos }, (e) => {
+        mudarPlano({ metaMinutos: entre(Math.round(+e.value) || 60, 5, 960) });
+        desenhar(1);
       }),
     ),
     criar(
@@ -148,6 +161,7 @@ function telaRevisao(a) {
     fila = vencidas.slice(0, Math.max(0, p.limite - feitas)),
     esperando = vencidas.length - fila.length,
     prova = diasAteProva();
+  a.append(cartaoMetaDoDia());
   const c = criar("div", { class: "card", id: "hoje" }, criar("b", {}, "Para hoje"));
   a.append(c);
   if (prova)
@@ -228,14 +242,9 @@ function telaRevisao(a) {
               `Fazer mais ${Math.min(10, esperando)}`,
             ),
       );
-    const g = new Map();
-    fila.forEach((i) => {
-      const d = porId.get(i).d;
-      if (!g.has(d)) g.set(d, []);
-      g.get(d).push(i);
-    });
-    if (g.size > 1)
-      for (const [d, l] of [...g].sort((x, y) => y[1].length - x[1].length))
+    const g = agruparPorMateria(fila);
+    if (g.length > 1)
+      for (const [d, l] of g)
         c.append(
           criar(
             "div",
@@ -251,25 +260,7 @@ function telaRevisao(a) {
   }
   a.append(cartaoPlano(p));
   // agenda
-  const h0 = new Date();
-  h0.setHours(0, 0, 0, 0);
-  const dias = [...Array(7)].map((_, k) => {
-    const d = new Date(h0);
-    d.setDate(d.getDate() + k + 1);
-    const f = new Date(d);
-    f.setDate(f.getDate() + 1);
-    return {
-      d,
-      n: ids.filter((i) => {
-        const v = progresso.q[i][R.vence];
-        return v > t && v >= +d && v < +f;
-      }).length,
-    };
-  });
-  const hoje = ids.filter((i) => {
-    const v = progresso.q[i][R.vence];
-    return v > t && v < +dias[0].d;
-  }).length;
+  const { hoje, dias } = agendaDaSemana(ids, t);
   if (hoje || dias.some((x) => x.n)) {
     const mx = Math.max(1, ...dias.map((x) => x.n));
     a.append(
@@ -344,28 +335,7 @@ function telaRevisao(a) {
     );
   }
   // pontos fracos: pela última resposta de cada questão
-  const m = new Map();
-  ids.forEach((i) => {
-    const q = porId.get(i),
-      k = q.d + "|" + q.as_,
-      o = m.get(k) || {
-        d: q.d,
-        as_: q.as_,
-        n: 0,
-        e: 0,
-        ids: [],
-      };
-    o.n++;
-    if (progresso.q[i][R.resultado] !== 1) {
-      o.e++;
-      o.ids.push(i);
-    }
-    m.set(k, o);
-  });
-  const fr = [...m.values()]
-      .filter((o) => o.n >= 3 && o.e)
-      .sort((x, y) => y.e / y.n - x.e / x.n || y.e - x.e)
-      .slice(0, 8),
+  const fr = pontosFracos(ids),
     nome = nomeDaIA();
   const cf = criar(
     "div",

@@ -382,6 +382,34 @@ button.b.sm {
   display: block;
   height: 100%;
   background: var(--ac);
+  transition: width 0.4s ease;
+}
+.bar.ok i {
+  background: var(--ok);
+}
+.meta-linha + .meta-linha {
+  margin-top: 10px;
+}
+.meta-linha .sp {
+  margin-bottom: 4px;
+  font-size: 14px;
+}
+.meta-ok {
+  color: var(--ok);
+  font-weight: 600;
+}
+.meta-seq {
+  color: var(--wa);
+  background: var(--was);
+  border-radius: 999px;
+  padding: 1px 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.cron {
+  font-variant-numeric: tabular-nums;
+  min-width: 3.2em;
+  text-align: right;
 }
 table {
   width: 100%;
@@ -466,4 +494,27 @@ a {
   min-height: 150px;
   font-size: 18px;
   white-space: pre-wrap;
+}
+
+/* ---------- acabamento: foco visível para teclado, retorno ao toque e sombra leve ---------- */
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--ac);
+  outline-offset: 2px;
+}
+.card {
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+}
+button.b:not(:disabled):hover,
+.opt:hover {
+  filter: brightness(1.06);
+}
+button.b:not(:disabled):active,
+.opt:active {
+  transform: translateY(1px);
+}
+nav button {
+  min-height: 40px;
 }

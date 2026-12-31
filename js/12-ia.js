@@ -398,145 +398,34 @@ function questaoParaIA(q) {
   );
 }
 
-// Markdown simples -> elementos (sempre texto, nunca HTML)
-/** Negrito, itálico e código dentro de uma linha. */
-function formatarLinha(t) {
-  const r = [];
-  let m,
-    rx = /\*\*(.+?)\*\*|`([^`]+)`|\*([^*\n]+)\*/g,
-    i = 0;
-  while ((m = rx.exec(t))) {
-    if (m.index > i) r.push(t.slice(i, m.index));
-    r.push(
-      m[1] != null ? criar("b", {}, m[1]) : m[2] != null ? criar("code", {}, m[2]) : criar("i", {}, m[3]),
-    );
-    i = m.index + m[0].length;
-  }
-  if (i < t.length) r.push(t.slice(i));
-  return r;
-}
+// Markdown simples -> elementos (sempre texto, nunca HTML). A leitura do texto está em 12a-ia-texto.js.
+/** Elementos de um trecho dentro de uma linha. */
+const formatarLinha = (inline) =>
+  inline.map((x) => (x.tipo === "texto" ? x.texto : criar(x.tipo === "i" ? "i" : x.tipo === "b" ? "b" : "code", {}, x.texto)));
 
 /** Transforma Markdown em elementos da tela, sem usar HTML. */
 function formatarMarkdown(t) {
-  const out = [];
-  let ul = null,
-    code = null,
-    tab = null;
-  const fim = () => {
-    ul = null;
-    tab = null;
-  };
-  for (const l of String(t).split("\n")) {
-    if (/^\s*```/.test(l)) {
-      if (code) code = null;
-      else {
-        fim();
-        code = criar("pre", {});
-        out.push(code);
-      }
-      continue;
-    }
-    if (code) {
-      code.append(l + "\n");
-      continue;
-    }
-    let m;
-    if (!l.trim()) {
-      tab = null;
-      continue;
-    }
-    if ((m = l.match(/^\s*#{1,6}\s+(.*)$/))) {
-      fim();
-      out.push(
-        criar(
-          "div",
-          {
-            class: "mdh",
-          },
-          formatarLinha(m[1]),
-        ),
+  const elementos = lerMarkdown(t).map((b) => {
+    if (b.tipo === "titulo") return criar("div", { class: "mdh" }, formatarLinha(b.inline));
+    if (b.tipo === "par") return criar("p", {}, formatarLinha(b.inline));
+    if (b.tipo === "codigo") return criar("pre", {}, b.texto);
+    if (b.tipo === "lista")
+      return criar(
+        b.ordenada ? "ol" : "ul",
+        b.inicio ? { start: b.inicio } : {},
+        b.itens.map((it) => criar("li", { style: it.recuado ? "margin-left:18px" : null }, formatarLinha(it.inline))),
       );
-      continue;
-    }
-    if (/^\s*\|.*\|\s*$/.test(l)) {
-      if (/^[\s|:\-]+$/.test(l)) continue;
-      const cs = l.trim().slice(1, -1).split("|");
-      if (!tab) {
-        tab = criar("table", {});
-        out.push(
-          criar(
-            "div",
-            {
-              style: "overflow-x:auto",
-            },
-            tab,
-          ),
-        );
-        tab.append(
-          criar(
-            "tr",
-            {},
-            cs.map((c) => criar("th", {}, formatarLinha(c.trim()))),
-          ),
-        );
-      } else
-        tab.append(
-          criar(
-            "tr",
-            {},
-            cs.map((c) => criar("td", {}, formatarLinha(c.trim()))),
-          ),
-        );
-      ul = null;
-      continue;
-    }
-    if ((m = l.match(/^(\s*)(?:[-*•]|(\d+)[.)])\s+(.*)$/))) {
-      tab = null;
-      const tp = m[2] ? "ol" : "ul";
-      if (!ul || ul.tagName.toLowerCase() !== tp) {
-        ul = criar(
-          tp,
-          m[2] && m[2] !== "1"
-            ? {
-                start: m[2],
-              }
-            : {},
-        );
-        out.push(ul);
-      }
-      ul.append(
-        criar(
-          "li",
-          {
-            style: m[1].length > 1 ? "margin-left:18px" : null,
-          },
-          formatarLinha(m[3]),
-        ),
-      );
-      continue;
-    }
-    if (/^\s*([-*_])\1{2,}\s*$/.test(l)) {
-      fim();
-      continue;
-    }
-    fim();
-    out.push(criar("p", {}, formatarLinha(l)));
-  }
-  return criar(
-    "div",
-    {
-      class: "md",
-    },
-    out,
-  );
-}
-
-/** Acha o JSON dentro da resposta da IA. */
-function extrairJson(t) {
-  const a = t.indexOf("{"),
-    b = t.lastIndexOf("}");
-  if (a < 0 || b < a) throw 0;
-  return JSON.parse(t.slice(a, b + 1));
+    return criar(
+      "div",
+      { style: "overflow-x:auto" },
+      criar(
+        "table",
+        {},
+        b.linhas.map((cs, k) => criar("tr", {}, cs.map((c) => criar(k === 0 ? "th" : "td", {}, formatarLinha(c))))),
+      ),
+    );
+  });
+  return criar("div", { class: "md" }, elementos);
 }
 
 /** Quadro 'Tirar dúvida com IA' embaixo da questão. */

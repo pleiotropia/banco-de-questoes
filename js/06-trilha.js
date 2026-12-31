@@ -197,6 +197,7 @@ function telaTrilha(a) {
   if (estadoEdital.on) return telaEdital(a);
   const T = posicoesTrilha(progresso)[concursoId] || {},
     ms = listarMaterias();
+  if (ms.length) a.append(cartaoMetaDoDia());
   if (!ms.length) {
     a.append(
       criar(

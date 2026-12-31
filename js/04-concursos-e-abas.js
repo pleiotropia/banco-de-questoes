@@ -11,12 +11,19 @@ async function iniciar() {
     const u = await armazem.get("conc");
     if (Array.isArray(u)) concursos = CONCURSOS_EMBUTIDOS.concat(u);
     editais = (await armazem.get("editais")) || {};
-  } catch (e) {}
+  } catch (e) {
+    console.error("Falha ao ler concursos e editais guardados", e);
+    avisoPendente = "Não consegui ler os concursos importados deste aparelho.";
+  }
   let c = "rfb";
   try {
     c = localStorage.getItem(CHAVE_CONCURSO) || "rfb";
   } catch (e) {}
   const abriu = await abrirConcurso(concursos.some((x) => x.id === c) ? c : "rfb");
+  if (avisoPendente) {
+    avisar(avisoPendente);
+    avisoPendente = "";
+  }
   if (!abriu && !window.PWA) return;
   ligarSincronizacao();
   iniciarIA();
@@ -89,14 +96,18 @@ async function abrirConcurso(id) {
   try {
     const x = JSON.parse(localStorage.getItem(CHAVE_QUESTOES_COLADAS) || "[]");
     if (Array.isArray(x)) banco = banco.concat(x.filter((q) => (q.cc || "rfb") === id));
-  } catch (e) {}
+  } catch (e) {
+    console.error("Questões coladas ilegíveis", e);
+  }
   try {
     const ex = await armazem.get("extra");
     if (Array.isArray(ex)) {
       const have = new Set(banco.map((q) => q.id));
       banco = banco.concat(ex.filter((q) => (q.cc || "rfb") === id && !have.has(q.id)));
     }
-  } catch (e) {}
+  } catch (e) {
+    console.error("Falha ao ler as questões extras guardadas", e);
+  }
   if (sq !== cargaAtual) return false;
   aplicarEditais();
   estadoEdital.on = false;

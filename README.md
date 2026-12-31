@@ -10,3 +10,21 @@ App de treino de questões de concurso: trilha de estudo, simulado, caderno de e
 - `js/00-pwa.js`: pacotes, instalação e o que é próprio da versão web.
 - `sw.js`: uso sem internet.
 - `importer.js`: leitura de PDFs, com a biblioteca [PDF.js](https://mozilla.github.io/pdf.js/) (Apache 2.0).
+- `falha-de-carga.js`: mostra uma mensagem com botão de recarregar se o app não conseguir abrir.
+- `pdf.min.js`, `pdf.worker.min.js`: PDF.js **3.11.174**, copiado sem alterações (Apache 2.0). Para atualizar, troque os dois arquivos e rode `python montar.py`.
+
+## Desenvolvimento
+
+Não há etapa de compilação nem dependências. Precisa de Node 20+ e Python 3.
+
+```
+npm run verificar      # sintaxe dos scripts e lista de cache do sw.js
+npm test               # testes da revisão espaçada e da junção de progresso
+python montar.py       # atualiza a versão do cache em sw.js
+```
+
+**Sempre que mudar qualquer arquivo do app, rode `python montar.py`.** O `sw.js` guarda uma versão calculada a partir do conteúdo dos arquivos; sem atualizá-la, quem já instalou o app continua com a versão antiga. O CI (`.github/workflows/verificar.yml`) falha se ela estiver desatualizada.
+
+Para um arquivo novo do app: crie-o, inclua no `index.html` e na lista `ARQUIVOS` do `sw.js`, e rode `python montar.py`.
+
+Os testes carregam os mesmos `js/*.js` do navegador em um contexto do Node (`testes/carregar.js`), então testam o código real.

@@ -240,7 +240,10 @@ window.PWA = (() => {
             if (n.state === "installed" && tinha) avisar("Há uma versão nova. Ela entra quando você fechar e abrir o app.");
           });
         });
-      } catch (e) {}
+      } catch (e) {
+        console.error("Não foi possível ativar o uso sem internet (service worker)", e);
+        avisar("O uso sem internet não foi ativado neste aparelho. O app funciona, mas só com conexão.");
+      }
     });
 
   // ---------------------------------------------------------------- chave de IA, cifrada
