@@ -1,0 +1,9 @@
+{
+  "name": "banco-de-questoes",
+  "private": true,
+  "description": "App de treino de questões de concurso (PWA). Sem dependências: o package.json existe só para rodar os testes.",
+  "scripts": {
+    "verificar": "node verificar.js",
+    "test": "node --test testes/*.test.js"
+  }
+}

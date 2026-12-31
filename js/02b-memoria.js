@@ -108,11 +108,11 @@ const PLANO_PADRAO = {
   },
 };
 
-/** Plano do concurso aberto: {limite, prova, parecidas, pesos}. */
+/** Plano do concurso aberto: {limite, prova, parecidas, metaQuestoes, metaMinutos, pesos}. */
 function plano() {
   const padrao = PLANO_PADRAO[concursoId] || {};
   const meu = (progresso.cfg || {})[concursoId] || {};
-  return Object.assign({ limite: 30, prova: "", parecidas: true }, padrao, meu, {
+  return Object.assign({ limite: 30, prova: "", parecidas: true, metaQuestoes: 20, metaMinutos: 60 }, padrao, meu, {
     pesos: Object.assign({}, padrao.pesos, meu.pesos),
   });
 }

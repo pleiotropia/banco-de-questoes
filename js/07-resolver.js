@@ -228,7 +228,9 @@ function guardarSessao() {
           S: sessao,
         }),
       );
-  } catch (e) {}
+  } catch (e) {
+    console.error("Falha ao guardar a sessão aberta", e);
+  }
 }
 
 /** Apaga a sessão guardada. */
@@ -367,7 +369,7 @@ function telaQuestao(a) {
             },
             "",
           )
-        : null,
+        : criar("span", { id: "cron", class: "mut cron", title: "Tempo nesta questão" }, textoDoCronometro(id)),
       criar(
         "button",
         {

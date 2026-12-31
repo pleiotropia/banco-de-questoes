@@ -364,6 +364,18 @@ function telaDesempenho(a) {
             style: "margin-top:6px",
           },
           criar(
+            "thead",
+            {},
+            criar(
+              "tr",
+              {},
+              criar("th", {}, "Dia"),
+              criar("th", { class: "n" }, "Acertos"),
+              criar("th", { class: "n" }, "%"),
+              criar("th", { class: "n" }, "Tempo"),
+            ),
+          ),
+          criar(
             "tbody",
             {},
             dias.reverse().map((d) =>
@@ -384,6 +396,13 @@ function telaDesempenho(a) {
                     class: "n",
                   },
                   porcento(progresso.days[d][0], progresso.days[d][1]) + "%",
+                ),
+                criar(
+                  "td",
+                  {
+                    class: "n",
+                  },
+                  (progresso.tempo || {})[d] ? duracaoCurta(progresso.tempo[d]) : "–",
                 ),
               ),
             ),

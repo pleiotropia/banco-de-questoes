@@ -30,8 +30,10 @@ const ultimaMudanca = (r) => Math.max(r[R.quando] || 0, r[R.alterado] || 0);
 
 /** Lê o progresso salvo no aparelho. */
 function carregarProgresso() {
+  let bruto = null;
   try {
-    const x = JSON.parse(localStorage.getItem(CHAVE_PROGRESSO) || "null");
+    bruto = localStorage.getItem(CHAVE_PROGRESSO);
+    const x = JSON.parse(bruto || "null");
     if (x && x.q)
       progresso = Object.assign(
         {
@@ -41,8 +43,22 @@ function carregarProgresso() {
         },
         x,
       );
-  } catch (e) {}
+  } catch (e) {
+    // Texto corrompido: o próximo salvar() sobrescreveria tudo com um progresso vazio. Guarda uma cópia antes.
+    console.error("Progresso ilegível no aparelho; cópia guardada em " + CHAVE_PROGRESSO + "-corrompido", e);
+    try {
+      if (bruto) localStorage.setItem(CHAVE_PROGRESSO + "-corrompido", bruto);
+    } catch (e2) {
+      console.error("Não foi possível guardar a cópia do progresso corrompido", e2);
+    }
+    avisoPendente = "Não consegui ler seu progresso salvo. Guardei uma cópia dos dados antigos neste aparelho antes de continuar.";
+  }
 }
+
+/** Aviso a mostrar assim que a tela existir (a leitura do progresso acontece antes de desenhar). */
+let avisoPendente = "";
+/** Evita repetir o aviso de falha de gravação a cada resposta. */
+let avisouFalhaGravacao = false;
 
 /** Espera antes de enviar para a conta. */
 let timerSalvar = null;
@@ -51,7 +67,14 @@ let timerSalvar = null;
 function salvar() {
   try {
     localStorage.setItem(CHAVE_PROGRESSO, JSON.stringify(progresso));
-  } catch (e) {}
+    avisouFalhaGravacao = false;
+  } catch (e) {
+    console.error("Falha ao gravar o progresso no aparelho", e);
+    if (!avisouFalhaGravacao) {
+      avisouFalhaGravacao = true;
+      avisar("Não consegui salvar seu progresso neste aparelho (sem espaço?). Exporte um backup na aba Mais.");
+    }
+  }
   clearTimeout(timerSalvar);
   timerSalvar = setTimeout(enviarProgresso, 2500);
 }
@@ -74,6 +97,10 @@ function juntarProgresso(a, b) {
   if (a.rev || b.rev) {
     o.rev = Object.assign({}, a.rev);
     for (const d in b.rev || {}) o.rev[d] = Math.max(o.rev[d] || 0, b.rev[d]);
+  }
+  if (a.tempo || b.tempo) {
+    o.tempo = Object.assign({}, a.tempo);
+    for (const d in b.tempo || {}) o.tempo[d] = Math.max(o.tempo[d] || 0, b.tempo[d]);
   }
   if (a.cfg || b.cfg) {
     o.cfg = Object.assign({}, a.cfg);
@@ -165,8 +192,12 @@ async function ligarSincronizacao() {
           if (!remotoPronto && JSON.stringify(progresso) !== d.json) setTimeout(enviarProgresso, 500);
           try {
             localStorage.setItem(CHAVE_PROGRESSO, JSON.stringify(progresso));
-          } catch (e) {}
-        } catch (e) {}
+          } catch (e) {
+            console.error("Falha ao gravar o progresso unido com a conta", e);
+          }
+        } catch (e) {
+          console.error("Progresso recebido da conta ilegível", e);
+        }
       }
       const first = !remotoPronto;
       remotoPronto = true;

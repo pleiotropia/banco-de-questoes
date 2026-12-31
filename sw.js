@@ -1,13 +1,12 @@
-/* Guarda o programa para abrir sem internet. Gerado por montar.py: a versão muda quando qualquer arquivo muda. */
+/* Guarda o programa para abrir sem internet. A versão é atualizada por montar.py: a versão muda quando qualquer arquivo muda. */
 "use strict";
 const PREFIXO = "banco-questoes-",
-  CACHE = PREFIXO + "a7fde2810e79",
+  CACHE = PREFIXO + "5521c0114b26",
   ARQUIVOS = [
   "./",
   "estilo.css",
   "importer.js",
-  "pdf.min.js",
-  "pdf.worker.min.js",
+  "falha-de-carga.js",
   "manifest.webmanifest",
   "icones/icone-192.png",
   "icones/icone-512.png",
@@ -24,13 +23,26 @@ const PREFIXO = "banco-questoes-",
   "js/09-cartoes.js",
   "js/10-desempenho.js",
   "js/11-caderno-de-erros.js",
+  "js/12a-ia-texto.js",
   "js/12-ia.js",
+  "js/13a-revisao-calculos.js",
   "js/13-revisao.js",
+  "js/13b-edital-leitura.js",
+  "js/13c-estudo.js",
   "js/14-edital.js",
   "js/15-mais.js"
 ];
+// Só servem para importar PDF: se falharem, o app ainda instala e abre sem internet.
+const OPCIONAIS = ["pdf.min.js", "pdf.worker.min.js"];
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARQUIVOS.map((u) => new Request(u, { cache: "reload" })))));
+  const pedir = (u) => new Request(u, { cache: "reload" });
+  e.waitUntil(
+    caches.open(CACHE).then(async (c) => {
+      await c.addAll(ARQUIVOS.map(pedir));
+      const r = await Promise.allSettled(OPCIONAIS.map((u) => c.add(pedir(u))));
+      r.forEach((x, i) => x.status === "rejected" && console.warn("sw: não guardou " + OPCIONAIS[i], x.reason));
+    }),
+  );
 });
 self.addEventListener("activate", (e) => {
   // outros apps do mesmo endereço (usuario.github.io) têm os próprios caches: só apaga os deste
@@ -48,7 +60,19 @@ self.addEventListener("fetch", (e) => {
   e.respondWith(
     caches.open(CACHE).then(async (c) => {
       const g = await c.match(r.mode === "navigate" ? "./" : r, { ignoreSearch: true });
-      return g || fetch(r);
+      if (g) return g;
+      try {
+        const rede = await fetch(r);
+        // Guarda o que veio da rede (ex.: PDF.js na primeira importação) para a próxima vez sem internet.
+        if (rede.ok && rede.type === "basic") c.put(r, rede.clone()).catch((er) => console.warn("sw: não guardou " + r.url, er));
+        return rede;
+      } catch (er) {
+        // Sem internet e fora do cache: resposta clara em vez de erro de rede sem explicação.
+        return new Response("Sem internet e este arquivo ainda não foi guardado no aparelho.", {
+          status: 503,
+          headers: { "Content-Type": "text/plain; charset=utf-8" },
+        });
+      }
     }),
   );
 });
