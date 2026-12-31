@@ -1,7 +1,7 @@
 /* Guarda o programa para abrir sem internet. A versão é atualizada por montar.py: a versão muda quando qualquer arquivo muda. */
 "use strict";
 const PREFIXO = "banco-questoes-",
-  CACHE = PREFIXO + "5521c0114b26",
+  CACHE = PREFIXO + "0ae4a6adbf7e",
   ARQUIVOS = [
   "./",
   "estilo.css",
@@ -52,6 +52,10 @@ self.addEventListener("activate", (e) => {
       .then((l) => Promise.all(l.filter((k) => k.startsWith(PREFIXO) && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
+});
+// a página pede para ativar a versão nova quando o usuário toca em "Atualizar agora"
+self.addEventListener("message", (e) => {
+  if (e.data && e.data.tipo === "ativar") self.skipWaiting();
 });
 self.addEventListener("fetch", (e) => {
   const r = e.request,

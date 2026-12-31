@@ -229,17 +229,56 @@ window.PWA = (() => {
     convite = e;
     locais.forEach((f) => f());
   });
+  /** Faixa fixa "Há uma versão nova", com botão que ativa a versão que está esperando e recarrega o app. */
+  function oferecerAtualizacao(esperando) {
+    if (document.getElementById("faixa-atualizacao")) return;
+    const faixa = criar(
+      "div",
+      { id: "faixa-atualizacao", class: "fb nt faixa", role: "status" },
+      criar("span", {}, "Há uma versão nova do app."),
+      criar(
+        "span",
+        { class: "faixa-botoes" },
+        criar(
+          "button",
+          {
+            class: "b sm",
+            onclick: (e) => {
+              e.target.disabled = true;
+              e.target.textContent = "Atualizando…";
+              esperando.postMessage({ tipo: "ativar" });
+            },
+          },
+          "Atualizar agora",
+        ),
+        criar("button", { class: "b s sm", onclick: () => faixa.remove() }, "Depois"),
+      ),
+    );
+    document.body.append(faixa);
+  }
   if ("serviceWorker" in navigator)
     addEventListener("load", async () => {
       try {
         const tinha = !!navigator.serviceWorker.controller,
           r = await navigator.serviceWorker.register("sw.js");
+        let recarregando = false;
+        // a versão nova assumiu o controle: recarrega uma vez para o app inteiro vir dela (a sessão aberta já está guardada)
+        navigator.serviceWorker.addEventListener("controllerchange", () => {
+          if (!tinha || recarregando) return;
+          recarregando = true;
+          if (typeof gravarTempo === "function") gravarTempo();
+          location.reload();
+        });
+        // versão que ficou esperando de uma visita anterior
+        if (r.waiting && tinha) oferecerAtualizacao(r.waiting);
         r.addEventListener("updatefound", () => {
           const n = r.installing;
           n.addEventListener("statechange", () => {
-            if (n.state === "installed" && tinha) avisar("Há uma versão nova. Ela entra quando você fechar e abrir o app.");
+            if (n.state === "installed" && tinha) oferecerAtualizacao(n);
           });
         });
+        // quem deixa o app aberto por horas também fica sabendo de versão nova
+        setInterval(() => r.update().catch((e) => console.warn("Não consegui procurar versão nova do app", e)), 60 * 60 * 1000);
       } catch (e) {
         console.error("Não foi possível ativar o uso sem internet (service worker)", e);
         avisar("O uso sem internet não foi ativado neste aparelho. O app funciona, mas só com conexão.");
