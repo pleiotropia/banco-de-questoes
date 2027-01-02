@@ -1,6 +1,6 @@
 {
-  "name": "Banco de Questões",
-  "short_name": "Questões",
+  "name": "Treino de Questões",
+  "short_name": "Treino",
   "description": "Treino de questões de concurso, com revisão espaçada, simulado e caderno de erros. Funciona sem internet.",
   "id": "./",
   "start_url": "./",

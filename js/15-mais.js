@@ -240,7 +240,7 @@ function telaMais(a) {
             onclick: async () => {
               const g = async (k) => (await armazem.get(k)) || null;
               salvarArquivo(
-                `backup-banco-de-questoes-${hoje()}.json`,
+                `backup-treino-de-questoes-${hoje()}.json`,
                 "application/json",
                 JSON.stringify({
                   v: 3,

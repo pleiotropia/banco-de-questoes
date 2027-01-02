@@ -42,7 +42,7 @@ async function abrirConcurso(id) {
       {
         class: "card",
       },
-      "Carregando o banco de questões…",
+      "Carregando as questões…",
     ),
   );
   achar("#nav").replaceChildren();
@@ -77,7 +77,7 @@ async function abrirConcurso(id) {
         {
           class: "card",
         },
-        "Não foi possível carregar o banco de questões. Recarregue a página.",
+        "Não foi possível carregar as questões. Recarregue a página.",
       ),
     );
     return false;
