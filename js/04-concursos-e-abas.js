@@ -140,6 +140,7 @@ async function abrirConcurso(id) {
   aplicarEditais();
   estadoEdital.on = false;
   estadoEdital.disc = null;
+  estadoPareto.on = false;
   porId.clear();
   banco.forEach((q) => porId.set(q.id, q));
   cachePalavras.clear();

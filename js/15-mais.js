@@ -615,6 +615,11 @@ window.__voltar = () => {
     desenhar();
     return true;
   }
+  if (estadoPareto.on && aba === "trilha") {
+    estadoPareto.on = false;
+    desenhar();
+    return true;
+  }
   if (aba !== "trilha") {
     aba = "trilha";
     sessao = {};

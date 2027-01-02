@@ -11,6 +11,7 @@ App de treino de questões de concurso: trilha de estudo, simulado, caderno de e
 - `index.html`, `estilo.css`, `js/`: o app, em JavaScript puro, sem etapa de compilação.
 - O app começa sem concurso nenhum ("Meus estudos", vazio): o concurso é criado ao importar o primeiro PDF. `CONCURSOS_ANTIGOS` (`js/01-estado.js`) só existe para devolver os concursos das versões antigas a quem já tinha pacote ou questões deles.
 - `js/00-pwa.js`: pacotes, instalação e o que é próprio da versão web.
+- `js/13d-pareto.js`: modo Pareto, que treina os assuntos que somam 80% das questões de prova da matéria.
 - `sw.js`: uso sem internet.
 - `icones/`: logotipo (`logo.svg`) e ícones do app; `python icones/gerar_icones.py` gera os PNG.
 - `importer-gran.js`: leitura dos PDFs do Gran Cursos ("PDF Sintético": enunciados numerados, gabarito em lista e gabarito comentado). O `importer.js` escolhe sozinho entre o formato do Estratégia e o do Gran.

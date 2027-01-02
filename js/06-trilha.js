@@ -195,6 +195,7 @@ function proximaSecao(cs, k) {
 /** Aba Trilha. */
 function telaTrilha(a) {
   if (estadoEdital.on) return telaEdital(a);
+  if (estadoPareto.on && banco.length) return telaPareto(a);
   const T = posicoesTrilha(progresso)[concursoId] || {},
     ms = listarMaterias();
   if (ms.length) a.append(cartaoMetaDoDia());
@@ -398,7 +399,7 @@ function telaTrilha(a) {
           "Você resolveu todas as questões desta matéria.",
         ),
   );
-  a.append(c);
+  a.append(c, cartaoPareto(mat));
   cs.forEach((cp) => {
     if (!cp.s.length) {
       a.append(
