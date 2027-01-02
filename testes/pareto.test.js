@@ -108,7 +108,7 @@ test("percentual de um grupo é repartido pelas questões de cada assunto", () =
   const a = comTabela();
   a.avaliar('incidencias.geral.materias[0].grupos = [{ as: ["A", "B", "não existe"], p: { FGV: 24 } }]');
   const p = dado(a, 'contarPareto(mat("Parte 1"), "FGV")');
-  assert.deepEqual(p.assuntos.slice(0, 2).map((x) => x.n), [16, 8]);
+  assert.deepEqual(p.assuntos.slice(0, 2).map((x) => [x.n, x.nivel, x.conjunto]), [[16, 3, true], [8, 3, true]], "o nível é o do tema inteiro");
 });
 
 test("alerta: tabela vale; tema novo avisa; sem tabela e com poucas provas, não há alerta", () => {
@@ -127,4 +127,39 @@ test("arquivo de incidência inválido é recusado", () => {
   assert.notEqual(erro(null), "");
   assert.notEqual(erro({ ...TABELA, formato: "outro" }), "");
   assert.notEqual(erro({ ...TABELA, materias: [{ nome: "x", d: "y", grupos: [{ as: ["A"], p: { FGV: "10" } }] }] }), "");
+});
+
+const PROVA = {
+  formato: "incidencia", v: 1, nome: "Raio-X", fonte: "teste", concurso: "geral", banca: "Recorte", bancaReal: { Recorte: "FCC" },
+  materias: [
+    { nome: "Constitucional", d: "Constitucional", grupos: [{ as: ["A"], p: { Recorte: 10 } }, { as: ["B"], p: { Recorte: 10 } }] },
+    {
+      nome: "Prova inteira", d: ["Constitucional", "Pequena"], geral: true,
+      grupos: [{ as: ["A"], p: { Recorte: 10 } }, { as: ["B"], p: { Recorte: 10 } }, { as: ["X"], p: { Recorte: 40 } }],
+      notas: { Recorte: { C: { t: "Fora do edital", n: 0 }, D: { t: "No edital, não caiu", n: 2 } } },
+      faltam: [{ t: "Linux", p: { Recorte: 20 } }, { t: "Outro", p: { Recorte: 0 } }],
+    },
+  ],
+};
+
+test("tabela da prova inteira junta matérias, conta o que falta e vale para as etiquetas", () => {
+  const a = app();
+  assert.equal(a.avaliar(`erroNaIncidencia(${JSON.stringify(PROVA)})`), "");
+  a.avaliar(`incidencias.geral = ${JSON.stringify(PROVA)}; niveis = null;`);
+  assert.deepEqual(dado(a, "materiasPareto().map((m) => m.nome)"), ["Prova inteira", "Constitucional", "Pequena"]);
+  const p = dado(a, 'contarPareto(mat("Prova inteira"), "Recorte")');
+  assert.deepEqual(p.assuntos.map((x) => x.as_), ["X", "A", "B", "D", "Y", "C"], "fora do edital por último");
+  assert.equal(p.assuntos[0].parte, 0.5, "40 de 80, contando os 20 que faltam");
+  assert.deepEqual(p.faltam.map((f) => [f.t, f.parte]), [["Linux", 0.25]]);
+  const x = dado(a, 'nivelDoAssunto("Constitucional", "A")');
+  assert.deepEqual([x.geral, x.parte], [true, 0.125]);
+  assert.equal(dado(a, 'nivelDoAssunto("Constitucional", "C")').nota.t, "Fora do edital");
+  assert.equal(a.avaliar('bancaReal("Recorte")'), "FCC");
+});
+
+test("notas e temas em falta malformados são recusados", () => {
+  const a = app(),
+    troca = (k, v) => ({ ...PROVA, materias: [{ ...PROVA.materias[1], [k]: v }] });
+  for (const x of [troca("faltam", [{ t: "x", p: { a: 200 } }]), troca("notas", { Recorte: { C: { t: "x", n: 9 } } }), troca("d", [1])])
+    assert.notEqual(a.avaliar(`erroNaIncidencia(${JSON.stringify(x)})`), "");
 });
