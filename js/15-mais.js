@@ -471,6 +471,38 @@ function telaMais(a) {
         },
         "Remover questões importadas deste concurso",
       ),
+      criar(
+        "button",
+        {
+          class: "b s",
+          style: "margin:10px 0 0 8px",
+          onclick: async () => {
+            const c0 = concursoAtual(),
+              id = c0.id;
+            if (
+              !(await confirmar(
+                `Excluir ${c0.n} deste aparelho? Apaga as questões importadas e o pacote dele. O seu progresso continua salvo.`,
+                "Excluir",
+              ))
+            )
+              return;
+            await armazem.set(
+              "extra",
+              ((await armazem.get("extra")) || []).filter((q) => (q.cc || "rfb") !== id),
+            );
+            if (window.PWA && c0.arq) {
+              const l = await PWA.lista();
+              for (const k of Object.keys(l)) if ((l[k].arquivos || []).includes(c0.arq[1])) await PWA.remover(k);
+            }
+            concursos = CONCURSOS_EMBUTIDOS.concat(concursos.slice(CONCURSOS_EMBUTIDOS.length).filter((c) => c.id !== id));
+            garantirConcurso();
+            await armazem.set("conc", concursos.slice(CONCURSOS_EMBUTIDOS.length));
+            await abrirConcurso(concursos[0].id);
+            avisar("Concurso excluído.");
+          },
+        },
+        "Excluir este concurso do aparelho",
+      ),
     ),
   );
   const tb = criar("textarea", {
