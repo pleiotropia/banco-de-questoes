@@ -192,6 +192,22 @@ function proximaSecao(cs, k) {
   return l.slice(at).find(livre) || l.find(livre) || null;
 }
 
+/** Nível de alerta do capítulo: o mais alto entre os assuntos dele. */
+function alertaDoCapitulo(cp) {
+  let melhor = null;
+  const vistos = new Set();
+  for (const id of cp.s.flatMap((s) => s.i)) {
+    const q = porId.get(id),
+      k = q.d + "|" + q.as_;
+    if (vistos.has(k)) continue;
+    vistos.add(k);
+    const n = nivelDoAssunto(q.d, q.as_);
+    if (n && (!melhor || n.nivel > melhor.n)) melhor = { n: n.nivel, q };
+  }
+  const e = melhor && etiquetaNivel(melhor.q.d, melhor.q.as_, true);
+  return e ? criar("span", { style: "margin-left:8px" }, e) : null;
+}
+
 /** Aba Trilha. */
 function telaTrilha(a) {
   if (estadoEdital.on) return telaEdital(a);
@@ -533,6 +549,7 @@ function telaTrilha(a) {
             },
             `${p.f}/${p.n}` + (p.f ? ` · ${porcento(p.ok, p.f)}% certas` : ""),
           ),
+          alertaDoCapitulo(cp),
         ),
         criar(
           "div",

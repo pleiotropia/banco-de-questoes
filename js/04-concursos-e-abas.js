@@ -11,6 +11,7 @@ async function iniciar() {
     const u = await armazem.get("conc");
     if (Array.isArray(u)) concursos = CONCURSOS_EMBUTIDOS.concat(u);
     editais = (await armazem.get("editais")) || {};
+    incidencias = (await armazem.get("incidencias")) || {};
     await ajustarListaDeConcursos();
   } catch (e) {
     console.error("Falha ao ler concursos e editais guardados", e);
@@ -141,6 +142,7 @@ async function abrirConcurso(id) {
   estadoEdital.on = false;
   estadoEdital.disc = null;
   estadoPareto.on = false;
+  niveis = null;
   porId.clear();
   banco.forEach((q) => porId.set(q.id, q));
   cachePalavras.clear();

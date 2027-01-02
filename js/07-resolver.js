@@ -437,6 +437,8 @@ function telaQuestao(a) {
         },
         q.s === "FGV" ? `${q.r} · Q${q.n}` : q.r,
       ),
+      // no simulado não aparece: na prova ninguém avisa o que é importante
+      sim ? null : etiquetaNivel(q.d, q.as_),
     ),
   );
   if (sessao.par && sessao.par[id])

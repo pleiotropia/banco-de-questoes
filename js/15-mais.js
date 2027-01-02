@@ -96,6 +96,7 @@ function telaMais(a) {
     c.append(PWA.cartaoInstalar());
     a.append(c);
   }
+  if (banco.length) a.append(cartaoIncidencia());
   a.append(cartaoConfigIA());
   const ta = criar("textarea", {
     id: "exp",
@@ -142,6 +143,10 @@ function telaMais(a) {
         if (x.editais) {
           for (const c in x.editais) editais[c] = Object.assign({}, x.editais[c], editais[c]);
           await armazem.set("editais", editais);
+        }
+        if (x.incidencias) {
+          for (const c in x.incidencias) if (!erroNaIncidencia(x.incidencias[c])) incidencias[c] = incidencias[c] || x.incidencias[c];
+          await armazem.set("incidencias", incidencias);
         }
         if (x.resumos) {
           resumos = Object.assign({}, x.resumos, resumos);
@@ -249,6 +254,7 @@ function telaMais(a) {
                   conc: await g("conc"),
                   editais: await g("editais"),
                   resumos: await g("resumos"),
+                  incidencias: await g("incidencias"),
                   imp: localStorage.getItem(CHAVE_QUESTOES_COLADAS),
                 }),
               );
