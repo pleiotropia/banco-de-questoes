@@ -1,7 +1,7 @@
 /* Guarda o programa para abrir sem internet. A versão é atualizada por montar.py: a versão muda quando qualquer arquivo muda. */
 "use strict";
 const PREFIXO = "banco-questoes-",
-  CACHE = PREFIXO + "f3e9a389fa16",
+  CACHE = PREFIXO + "5f3dd1949952",
   ARQUIVOS = [
   "./",
   "estilo.css",
@@ -9,6 +9,7 @@ const PREFIXO = "banco-questoes-",
   "importer.js",
   "falha-de-carga.js",
   "manifest.webmanifest",
+  "icones/logo.svg",
   "icones/icone-192.png",
   "icones/icone-512.png",
   "js/00-tema.js",

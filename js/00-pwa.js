@@ -373,5 +373,5 @@ window.PWA = (() => {
     else history.back();
   });
 
-  return { ler, pronto, telaSemPacote, cartaoPacotes, cartaoInstalar };
+  return { ler, lista, pronto, telaSemPacote, cartaoPacotes, cartaoInstalar };
 })();

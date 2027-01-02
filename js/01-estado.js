@@ -29,8 +29,14 @@ const CHAVE_PROGRESSO = "rfb-banco-v1";
 /** Onde ficam as questões coladas em JSON na aba Mais. */
 const CHAVE_QUESTOES_COLADAS = "rfb-banco-extra-v1";
 
-/** Concursos que já vêm com o app, com os arquivos de dados de cada um. */
-const CONCURSOS_EMBUTIDOS = [
+/** O app não traz concurso nenhum: cada pessoa cria o seu e importa os próprios PDFs. */
+const CONCURSOS_EMBUTIDOS = [];
+
+/**
+ * Concursos que vinham prontos nas versões antigas. Só servem para não perder dados de quem já os usava:
+ * se houver questões, pacote ou plano deles neste aparelho, voltam para a lista (ver recuperarConcursosAntigos).
+ */
+const CONCURSOS_ANTIGOS = [
   {
     id: "rfb",
     n: "Receita Federal · Analista-Tributário",
@@ -61,11 +67,19 @@ const CONCURSOS_EMBUTIDOS = [
   },
 ];
 
-/** Todos os concursos: embutidos + criados pelo usuário. */
+/** Todos os concursos do aparelho: os que a pessoa criou ou que a importação de PDFs criou. */
 let concursos = CONCURSOS_EMBUTIDOS.slice();
 
 /** Id do concurso aberto. */
-let concursoId = "rfb";
+let concursoId = "geral";
+
+/** Espaço de estudo vazio que existe só enquanto a pessoa não tem nenhum concurso. Some sozinho quando ela importa o primeiro PDF. */
+const CONCURSO_INICIAL = { id: "geral", n: "Meus estudos", org: "", cargo: "", ia: "concursos públicos" };
+
+/** Garante que haja ao menos um concurso para abrir. */
+function garantirConcurso() {
+  if (!concursos.length) concursos.push({ ...CONCURSO_INICIAL });
+}
 
 /** Figuras recortadas dos PDFs: id da questão -> {im: enunciado, oi: alternativas, ic: comentário}. */
 let figuras = {};

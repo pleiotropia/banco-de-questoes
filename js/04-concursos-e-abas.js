@@ -11,15 +11,17 @@ async function iniciar() {
     const u = await armazem.get("conc");
     if (Array.isArray(u)) concursos = CONCURSOS_EMBUTIDOS.concat(u);
     editais = (await armazem.get("editais")) || {};
+    await ajustarListaDeConcursos();
   } catch (e) {
     console.error("Falha ao ler concursos e editais guardados", e);
     avisoPendente = "Não consegui ler os concursos importados deste aparelho.";
   }
-  let c = "rfb";
+  garantirConcurso();
+  let c = concursos[0].id;
   try {
-    c = localStorage.getItem(CHAVE_CONCURSO) || "rfb";
+    c = localStorage.getItem(CHAVE_CONCURSO) || c;
   } catch (e) {}
-  const abriu = await abrirConcurso(concursos.some((x) => x.id === c) ? c : "rfb");
+  const abriu = await abrirConcurso(concursos.some((x) => x.id === c) ? c : concursos[0].id);
   if (avisoPendente) {
     avisar(avisoPendente);
     avisoPendente = "";
@@ -31,6 +33,32 @@ async function iniciar() {
 
 /** Número da carga em curso; evita que uma troca lenta sobrescreva outra mais nova. */
 let cargaAtual = 0;
+
+/**
+ * Acerta a lista de concursos na abertura:
+ * - quem já usava o app tem pacote ou questões dos concursos que vinham prontos antes: eles voltam para a lista;
+ * - o espaço vazio "Meus estudos" sai quando já existe outro concurso e nada foi importado nele.
+ */
+async function ajustarListaDeConcursos() {
+  const antes = concursos.map((c) => c.id).join();
+  let pacotes = {},
+    extra = [];
+  try {
+    pacotes = window.PWA ? await PWA.lista() : {};
+  } catch (e) {}
+  try {
+    extra = (await armazem.get("extra")) || [];
+  } catch (e) {}
+  const arquivos = new Set(Object.values(pacotes).flatMap((p) => p.arquivos || []));
+  const ids = new Set(concursos.map((c) => c.id));
+  const voltam = CONCURSOS_ANTIGOS.filter(
+    (c) => !ids.has(c.id) && (arquivos.has(c.arq[1]) || extra.some((q) => q.cc === c.id)),
+  );
+  concursos = CONCURSOS_EMBUTIDOS.concat(voltam, concursos.slice(CONCURSOS_EMBUTIDOS.length));
+  if (concursos.length > 1 && !extra.some((q) => q.cc === CONCURSO_INICIAL.id))
+    concursos = concursos.filter((c) => c.id !== CONCURSO_INICIAL.id);
+  if (concursos.map((c) => c.id).join() !== antes) await armazem.set("conc", concursos.slice(CONCURSOS_EMBUTIDOS.length));
+}
 
 /** Troca de concurso: baixa os dados, acrescenta as questões importadas e redesenha a tela. */
 async function abrirConcurso(id) {

@@ -25,8 +25,8 @@ function telaMais(a) {
         },
         `${concursoAtual().n}: ${banco.length} questões` +
           (fg.length
-            ? `, sendo ${fg.length} de provas da FGV, ${ap.length} das apostilas e ${banco.length - fg.length - ap.length} dos seus PDFs do Estratégia, com comentário do professor. Os gabaritos das provas FGV vêm dos arquivos oficiais da banca.`
-            : " dos seus PDFs do Estratégia, com comentário do professor."),
+            ? `, sendo ${fg.length} de provas da FGV, ${ap.length} das apostilas e ${banco.length - fg.length - ap.length} dos seus PDFs, com comentário do professor. Os gabaritos das provas FGV vêm dos arquivos oficiais da banca.`
+            : " dos seus PDFs, com comentário do professor."),
       ),
       criar(
         "table",
@@ -421,14 +421,14 @@ function telaMais(a) {
       {
         class: "card",
       },
-      criar("b", {}, "Importar PDFs do Estratégia"),
+      criar("b", {}, "Importar PDFs de questões"),
       criar(
         "div",
         {
           class: "mut",
           style: "margin:4px 0 8px",
         },
-        "Escolha um ou vários PDFs de aulas com questões comentadas (formato do Estratégia Concursos). O app lê o arquivo neste aparelho, identifica o concurso, a matéria e o capítulo pelo rodapé, e adiciona as questões novas, com figuras, gabarito e comentário do professor. Se for um concurso novo, ele é criado na hora. Nada é enviado para fora e o que você importa fica salvo aqui.",
+        "Escolha um ou vários PDFs de aulas com questões comentadas (Estratégia Concursos ou PDF Sintético do Gran Cursos). O app lê o arquivo neste aparelho, identifica o concurso, a matéria e o capítulo pelo rodapé, e adiciona as questões novas, com figuras, gabarito e comentário do professor. Se for um concurso novo, ele é criado na hora. Nada é enviado para fora e o que você importa fica salvo aqui.",
       ),
       criar(
         "button",
@@ -462,7 +462,9 @@ function telaMais(a) {
             if (u.some((c) => c.id === id)) {
               concursos = CONCURSOS_EMBUTIDOS.concat(u.filter((c) => c.id !== id));
               await armazem.set("conc", concursos.slice(CONCURSOS_EMBUTIDOS.length));
-              await abrirConcurso("rfb");
+              garantirConcurso();
+              await armazem.set("conc", concursos.slice(CONCURSOS_EMBUTIDOS.length));
+              await abrirConcurso(concursos[0].id);
             } else await abrirConcurso(id);
             avisar("Removidas.");
           },

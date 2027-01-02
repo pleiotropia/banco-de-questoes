@@ -212,7 +212,7 @@ function telaTrilha(a) {
             class: "mut",
             style: "margin:6px 0 10px",
           },
-          "Importe os PDFs do Estratégia na aba Mais.",
+          "Importe na aba Mais os PDFs de questões comentadas do Estratégia ou do Gran. O app cria o concurso sozinho a partir do PDF.",
         ),
         criar(
           "button",
