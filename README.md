@@ -1,4 +1,6 @@
-# Banco de Questões
+# Treino de Questões
+
+App pessoal. O endereço e os identificadores internos (`banco-questoes-…`) continuam com o nome antigo de propósito: trocá-los faria os aparelhos perderem pacotes, chaves e progresso.
 
 App de treino de questões de concurso: trilha de estudo, simulado, caderno de erros, revisão espaçada e estatísticas. Instala no celular e funciona sem internet.
 

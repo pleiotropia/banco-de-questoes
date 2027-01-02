@@ -1,7 +1,7 @@
 /* Guarda o programa para abrir sem internet. A versão é atualizada por montar.py: a versão muda quando qualquer arquivo muda. */
 "use strict";
 const PREFIXO = "banco-questoes-",
-  CACHE = PREFIXO + "5f3dd1949952",
+  CACHE = PREFIXO + "af2ff85d36f4",
   ARQUIVOS = [
   "./",
   "estilo.css",
