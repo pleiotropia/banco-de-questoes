@@ -7,6 +7,7 @@
 function telaMais(a) {
   const fg = banco.filter((q) => q.s === "FGV"),
     ap = banco.filter((q) => q.s === "Apostila");
+  a.append(TEMA.cartao());
   const provas = new Map();
   fg.forEach((q) => provas.set(q.r, (provas.get(q.r) || 0) + 1));
   a.append(

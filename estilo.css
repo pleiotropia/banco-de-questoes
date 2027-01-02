@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light;
   --bg: #f7f6f2;
   --card: #fff;
   --tx: #1d2330;
@@ -13,22 +14,21 @@
   --wa: #8a5a00;
   --was: #fff3d6;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #14171c;
-    --card: #1d2128;
-    --tx: #e8eaee;
-    --mut: #98a2b3;
-    --bd: #323946;
-    --ac: #5cc4cc;
-    --acs: #183338;
-    --ok: #6fd08c;
-    --oks: #17301f;
-    --er: #ff8b7e;
-    --ers: #3a1d1a;
-    --wa: #f2c25c;
-    --was: #33290f;
-  }
+:root[data-tema="escuro"] {
+  color-scheme: dark;
+  --bg: #14171c;
+  --card: #1d2128;
+  --tx: #e8eaee;
+  --mut: #98a2b3;
+  --bd: #323946;
+  --ac: #5cc4cc;
+  --acs: #183338;
+  --ok: #6fd08c;
+  --oks: #17301f;
+  --er: #ff8b7e;
+  --ers: #3a1d1a;
+  --wa: #f2c25c;
+  --was: #33290f;
 }
 * {
   box-sizing: border-box;
@@ -517,4 +517,19 @@ button.b:not(:disabled):active,
 }
 nav button {
   min-height: 40px;
+}
+
+/* ---------- botão de modo claro/escuro ---------- */
+#btema {
+  align-self: center;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--bd);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--tx);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
 }
