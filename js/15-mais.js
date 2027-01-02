@@ -376,7 +376,10 @@ function telaMais(a) {
           tot += nova.length;
           upd(
             cab +
-              `${c.n} › ${r.disc || "matéria não identificada"} · ${r.recs.length} questões lidas, ${nova.length} novas, ${r.recs.length - nova.length} já existiam.`,
+              `${c.n} › ${r.disc || "matéria não identificada"} · ${r.recs.length} questões lidas, ${nova.length} novas, ${r.recs.length - nova.length} já existiam.` +
+              (r.descartadas && r.descartadas.length
+                ? ` ${r.descartadas.length} ficaram de fora: ${[...new Set(r.descartadas.map((d) => d.motivo))].join("; ")}.`
+                : ""),
           );
         } catch (e) {
           upd(cab + `não consegui ler (${(e && e.message) || e}).`);

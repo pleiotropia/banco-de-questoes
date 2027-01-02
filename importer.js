@@ -891,7 +891,41 @@ const Importer = (() => {
     }
     return out;
   }
+  /** Texto corrido de cada página, para os formatos que não dependem da posição das linhas. */
+  async function textoDasPaginas(pdf, onProg) {
+    const paginas = [];
+    for (let p = 1; p <= pdf.numPages; p++) {
+      const pg = await pdf.getPage(p);
+      const tc = await pg.getTextContent();
+      paginas.push(fixLig(tc.items.map((i) => i.str).join(" ")).replace(/\s+/g, " ").trim());
+      if (onProg && p % 5 === 0) onProg(p, pdf.numPages);
+      pg.cleanup();
+    }
+    return paginas;
+  }
+  /** PDFs do Gran Cursos têm outro formato (gabarito em lista separada). Devolve null se o arquivo não for um deles. */
+  async function importarGran(file, onProg) {
+    const lib = await loadPdfjs();
+    const pdf = await lib.getDocument({ data: await file.arrayBuffer() }).promise;
+    try {
+      // o endereço do Gran está no topo das páginas de conteúdo (a capa e a página de créditos não o trazem)
+      let ehGran = false;
+      for (const n of [3, Math.ceil(pdf.numPages / 2)]) {
+        const amostra = await (await pdf.getPage(Math.min(n, pdf.numPages))).getTextContent();
+        ehGran = ehGran || ImporterGran.ehGran(amostra.items.map((i) => i.str).join(" "));
+      }
+      if (!ehGran) return null;
+      const r = ImporterGran.ler(await textoDasPaginas(pdf, onProg), file.name);
+      if (!r.recs.length) return null;
+      if (r.descartadas.length) console.warn("Gran: questões descartadas", r.descartadas);
+      return { disc: r.disc, cover: "", org: "", cargo: "", cp: 0, found: r.found, recs: r.recs, descartadas: r.descartadas };
+    } finally {
+      await pdf.destroy();
+    }
+  }
   async function importFile(file, onProg) {
+    const gran = await importarGran(file, onProg);
+    if (gran) return gran;
     const L = await pdfToLines(file, onProg);
     const p = parseLines(L);
     try {
