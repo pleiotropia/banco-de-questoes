@@ -16,7 +16,7 @@ PADRAO_VERSAO = re.compile(r'(CACHE = PREFIXO \+ ")[0-9a-f]+(")')
 
 def arquivos_servidos(texto_sw: str) -> list[str]:
     """Arquivos listados no sw.js (obrigatórios e opcionais) mais o index.html, que a lista chama de './'."""
-    nomes = re.findall(r'"([^"]+\.(?:css|js|webmanifest|png))"', texto_sw)
+    nomes = re.findall(r'"([^"]+\.(?:css|js|webmanifest|png|svg))"', texto_sw)
     return sorted(set(nomes) | {"index.html"})
 
 
@@ -26,7 +26,11 @@ def calcular_versao(texto_sw: str) -> str:
         caminho = RAIZ / nome
         if not caminho.is_file():
             sys.exit(f"montar.py: {nome} está no sw.js mas não existe")
-        resumo.update(caminho.read_bytes())
+        dados = caminho.read_bytes()
+        if not nome.endswith(".png"):
+            # o Git no Windows pode trocar LF por CRLF ao baixar; o hash tem de ser o mesmo no CI (Linux)
+            dados = dados.replace(b"\r\n", b"\n")
+        resumo.update(dados)
     return resumo.hexdigest()[:12]
 
 

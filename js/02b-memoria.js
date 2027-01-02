@@ -65,48 +65,8 @@ function novaMemoria(memoria, nota, dias) {
 
 /* ---------- plano: prova, limite diário e peso das matérias ---------- */
 
-/** Valores iniciais por concurso. O peso é o número de questões vezes o peso do bloco (Edital RFB nº 1/2026). */
-const PLANO_PADRAO = {
-  rfb: {
-    prova: "2027-03-21",
-    pesos: {
-      "Legislação Tributária": 44,
-      "Legislação Aduaneira": 44,
-      "Direito Tributário e Previdenciário": 40,
-      "Contabilidade Geral": 32,
-      "Língua Portuguesa": 10,
-      "Fluência em Dados": 10,
-      "Língua Inglesa": 8,
-      "Raciocínio Lógico-Matemático e Estatística": 8,
-      "Administração Geral e Pública e Finanças Públicas": 8,
-      "Direito Constitucional": 8,
-      "Direito Administrativo": 8,
-    },
-  },
-  // o edital de 2021 só dá o total por bloco (30, 20, 25 e 25 questões): aqui ele é dividido por igual entre as matérias
-  tcu: {
-    pesos: {
-      Português: 6,
-      Inglês: 6,
-      "Matemática Básica e Matemática Financeira": 6,
-      "Controle Externo": 6,
-      "Administração Pública": 6,
-      "Direito Constitucional": 4,
-      "Direito Administrativo": 4,
-      "Direito Civil": 4,
-      "Direito Processual Civil": 4,
-      "Sistema Normativo Anticorrupção": 4,
-      "Crimes Praticados Contra as Finanças Públicas": 4,
-      Estatística: 12.5,
-      "Análise de Dados": 12.5,
-      "Auditoria Governamental": 5,
-      "Contabilidade Pública": 5,
-      "Análise das Demonstrações Contábeis": 5,
-      "Administração Financeira Orçamentária": 5,
-      Economia: 5,
-    },
-  },
-};
+/** Valores iniciais por concurso (id -> {prova, pesos}). Vazio: cada pessoa define a data da prova e o peso das matérias no plano. */
+const PLANO_PADRAO = {};
 
 /** Plano do concurso aberto: {limite, prova, parecidas, metaQuestoes, metaMinutos, pesos}. */
 function plano() {
