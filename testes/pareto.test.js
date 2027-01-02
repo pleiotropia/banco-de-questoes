@@ -34,7 +34,7 @@ test("o núcleo é o menor grupo de assuntos que chega a 80%, sem contar inédit
 
 test("assunto sem questão de prova continua na lista, fora do núcleo", () => {
   const a = app();
-  a.avaliar('por("E", 3, undefined)');
+  a.avaliar('por("E", 3, undefined); banco.forEach((q) => porId.set(q.id, q))');
   const p = dado(a, 'contarPareto("Constitucional", "")');
   assert.deepEqual([p.assuntos[4].as_, p.assuntos[4].n, p.total, p.nucleo], ["E", 0, 30, 2]);
   assert.equal(dado(a, 'montarTreinoPareto(contarPareto("Constitucional", "").assuntos.slice(4), 20, "")').length, 3);
